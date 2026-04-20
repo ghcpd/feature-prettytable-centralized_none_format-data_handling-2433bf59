@@ -1,0 +1,983 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `e97e0a10-f27d-4925-b347-d233b62a7180`  
+> - **Started:** 4/20/2026, 7:30:30 AM  
+> - **Duration:** 1m 3s  
+> - **Exported:** 4/20/2026, 7:31:34 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_4c1aa21e.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### 💬 Copilot
+
+I’m pulling in the task instructions first, then I’ll inspect the relevant code and run the existing test baseline inside the project container.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_4c1aa21e.txt.**
+
+/tmp/prompt_4c1aa21e.txt
+
+<details>
+<summary>51 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: jazzband/prettytable
+7. - Local repo: /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo  (read & edit files here)
+8. - Docker container: bugbash-d3f38fbf  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## None replacement stopped working for string values after upgrade
+12. 
+13. Hi, I recently upgraded prettytable to the latest version and noticed that the `none_format` option is no longer working the way it used to.
+14. 
+15. I have a data pipeline that pulls records from a database and some of the fields come back as the literal text "None" (the database stores it as a string, not a null). Previously, when I set `none_format` on my table, those string values of "None" were replaced just like actual missing values were. This was really convenient because I didn't have to pre-process my data to distinguish between real nulls and stringified nulls - the table handled it all for me.
+16. 
+17. After upgrading, only actual missing/null values get the replacement. Any cell that contains the text "None" as a string now just shows up as "None" in the output instead of being replaced with my custom placeholder (I use "N/A" or sometimes "-").
+18. 
+19. This is breaking our reporting tool. We generate tables for internal dashboards and the inconsistency is confusing our team - some cells show "N/A" and others show "None" in the same column depending on whether the upstream data had a real null or a stringified null.
+20. 
+21. I'm not sure what changed - maybe some dependency update or a Python version thing? I'm running Python 3.10 on Ubuntu. I tried rolling back to the previous version and it works fine there.
+22. 
+23. Is this an intentional change? If so, is there a workaround other than manually cleaning my data before putting it in the table?
+24. 
+25. ## Setup (if needed)
+26. ```bash
+27. docker exec bugbash-d3f38fbf bash -c "cd /repo && pip install -e ."
+28. ```
+29. 
+30. ## Testing
+31. Files are bind-mounted — edits in /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo are immediately visible
+32. in the container. No sync step is needed.
+33. ```bash
+34. docker exec bugbash-d3f38fbf bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs"
+35. ```
+36. 
+37. ## Workflow
+38. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo.
+39.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+40. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+41. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo.
+42. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+43.    docker exec bugbash-d3f38fbf bash -c "cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs"
+44. 5. **Iterate** until all tests pass.
+45. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo && git diff` to output the final patch.
+46. 
+47. IMPORTANT:
+48. - Only modify files necessary to fix the bug.
+49. - Do NOT refactor or change unrelated code.
+50. - Ensure ALL existing tests still pass.
+51.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo.**
+
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo
+
+<details>
+<summary>16 lines</summary>
+
+```
+.git
+.github
+.gitignore
+.pre-commit-config.yaml
+.pytest_cache
+CHANGELOG.md
+LICENSE
+README.md
+RELEASING.md
+case_metadata.json
+final_prompt.txt
+pyproject.toml
+requirements-mypy.txt
+src
+tests
+tox.ini
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### 💬 Copilot
+
+I found the issue write-up. Next I’m tracing where `none_format` is applied and checking current behavior in the container before patching.
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "none_format|None",
+  "path": "/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src",
+  "output_mode": "content",
+  "glob": "*.py",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Output too large to read at once (37.6 KB). Saved to: /tmp/copilot-tool-output-1776670245652-reea04.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/_version.py:18:commit_id: str | None
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/_version.py:19:__commit_id__: str | None
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/_version.py:24:__commit_id__ = commit_id = None
+/tmp/bugbash_feature
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline test in container**
+
+$ docker exec bugbash-d3f38fbf bash -lc 'cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs'
+
+<details>
+<summary>39 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestNoneOption::test_replace_none_all FAILED
+
+=================================== FAILURES ===================================
+_____________________ TestNoneOption.test_replace_none_all _____________________
+
+self = <test_prettytable.TestNoneOption object at 0x71ed1175f880>
+
+        def test_replace_none_all(self) -> None:
+            table = PrettyTable(
+                ["Field 1", "Field 2", "Field 3", "Field 4"], none_format="N/A"
+            )
+            table.add_row(["value 1", None, "None", ""])
+>           assert table.get_string().strip() == """
+    +---------+---------+---------+---------+
+    | Field 1 | Field 2 | Field 3 | Field 4 |
+    +---------+---------+---------+---------+
+    | value 1 |   N/A   |   N/A   |         |
+    +---------+---------+---------+---------+
+    """.strip()
+E   AssertionError: assert '+---------+-...--+---------+' == '+---------+-...--+---------+'
+E     
+E       +---------+---------+---------+---------+
+E       | Field 1 | Field 2 | Field 3 | Field 4 |
+E       +---------+---------+---------+---------+
+E     - | value 1 |   N/A   |   N/A   |         |
+E     ?                          ^^^
+E     + | value 1 |   N/A   |   None  |         |
+E     ?                          ^^^
+E       +---------+---------+---------+---------+
+
+tests/test_prettytable.py:79: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_prettytable.py::TestNoneOption::test_replace_none_all - Ass...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.06s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/copilot-tool-output-1776670245652-reea04.txt.**
+
+/tmp/copilot-tool-output-1776670245652-reea04.txt (lines 1-220)
+
+<details>
+<summary>112 lines</summary>
+
+```
+1. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/_version.py:18:commit_id: str | None
+2. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/_version.py:19:__commit_id__: str | None
+3. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/_version.py:24:__commit_id__ = commit_id = None
+4. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/colortable.py:39:    ) -> None:
+5. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/colortable.py:112:    def __init__(self, field_names: Sequence[str] | None = None, **kwargs) -> None:
+6. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/colortable.py:123:    def theme(self, value: Theme) -> None:
+7. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/colortable.py:127:    def update_theme(self) -> None:
+8. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:93:HeaderStyleType: TypeAlias = Literal["cap", "title", "upper", "lower"] | None
+9. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:112:        self.callback = None
+10. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:126:        if self.callback is not None and old_value != value:
+11. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:132:    title: str | None
+12. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:134:    end: int | None
+13. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:135:    fields: Sequence[str | None] | None
+14. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:140:    sortby: str | None
+15. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:148:    int_format: str | dict[str, str] | None
+16. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:149:    float_format: str | dict[str, str] | None
+17. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:151:        Callable[[str, Any], str] | dict[str, Callable[[str, Any], str]] | None
+18. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:153:    min_table_width: int | None
+19. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:154:    max_table_width: int | None
+20. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:156:    left_padding_width: int | None
+21. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:157:    right_padding_width: int | None
+22. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:161:    header_horizontal_char: str | None
+23. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:177:    min_width: int | dict[str, int] | None
+24. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:178:    max_width: int | dict[str, int] | None
+25. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:179:    none_format: str | dict[str, str | None] | None
+26. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:200:    _min_table_width: int | None
+27. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:201:    _max_table_width: int | None
+28. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:202:    _fields: Sequence[str | None] | None
+29. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:203:    _title: str | None
+30. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:205:    _end: int | None
+31. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:206:    _sortby: str | None
+32. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:221:    _left_padding_width: int | None
+33. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:222:    _right_padding_width: int | None
+34. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:225:    _horizontal_align_char: str | None
+35. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:226:    _header_horizontal_char: str | None
+36. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:228:    _top_junction_char: str | None
+37. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:229:    _bottom_junction_char: str | None
+38. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:230:    _right_junction_char: str | None
+39. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:231:    _left_junction_char: str | None
+40. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:232:    _top_right_junction_char: str | None
+41. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:233:    _top_left_junction_char: str | None
+42. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:234:    _bottom_right_junction_char: str | None
+43. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:235:    _bottom_left_junction_char: str | None
+44. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:242:    _style: TableStyle | None
+45. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:249:    def __init__(self, field_names: Sequence[str] | None = None, **kwargs) -> None:
+46. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:263:            ("cap", "title", "upper", "lower" or None)
+47. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:279:            (only used if left and right paddings are None)
+48. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:302:        align - default align for each column (None, "l", "c" or "r")
+49. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:303:        valign - default valign for each row (None, "t", "m" or "b")
+50. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:314:        self._style = None
+51. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:363:            "none_format",
+52. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:370:        self._none_format: dict[str, str | None] = ObservableDict()
+53. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:371:        self._none_format.callback = self._remove_custom_format_callback
+54. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:373:        self._int_format: dict[str, str | None] = ObservableDict()
+55. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:376:        self._float_format: dict[str, str | None] = ObservableDict()
+56. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:382:        self._align: dict[str, str | None] = ObservableDict()
+57. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:386:        self._valign: dict[str, str | None] = ObservableDict()
+58. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:389:        self._max_width: dict[str, int | None] = ObservableDict()
+59. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:392:        self._min_width: dict[str, int | None] = ObservableDict()
+60. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:406:                kwargs[option] = None
+61. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:407:                self._kwargs[option] = None
+62. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:409:        self._title = kwargs["title"] or None
+63. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:411:        self._end = kwargs["end"] or None
+64. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:412:        self._fields = kwargs["fields"] or None
+65. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:422:        self._header_style = kwargs["header_style"] or None
+66. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:434:        self._sortby = kwargs["sortby"] or None
+67. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:453:        self._min_table_width = kwargs["min_table_width"] or None
+68. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:454:        self._max_table_width = kwargs["max_table_width"] or None
+69. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:455:        if kwargs["padding_width"] is None:
+70. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:459:        self._left_padding_width = kwargs["left_padding_width"] or None
+71. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:460:        self._right_padding_width = kwargs["right_padding_width"] or None
+72. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:494:    def _column_specific_args(self) -> None:
+73. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:504:            "none_format",
+74. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:569:    def _validate_option(self, option, val) -> None:
+75. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:572:        elif option == "none_format":
+76. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:573:            self._validate_none_format(val)
+77. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:668:    def _validate_none_format(self, val):
+78. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:670:            if val is not None:
+79. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:673:            msg = "Replacement for None value must be a string if being supplied."
+80. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:678:            assert val in ("cap", "title", "upper", "lower", None)
+81. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:680:            msg = "Invalid header style, use cap, title, upper, lower or None"
+82. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:762:            assert (val in self._field_names) or (val is None)
+83. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:806:    def xhtml(self, val: bool) -> None:
+84. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:811:    def none_format(self) -> dict[str, str | None]:
+85. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:812:        return self._none_format
+86. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:814:    @none_format.setter
+87. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:815:    def none_format(self, val: str | dict[str, str | None] | None):
+88. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:816:        """Representation of None values:
+89. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:820:        val - The alternative representation to be used for None values
+90. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:824:                self._none_format[field] = None
+91. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:825:            self._validate_none_format(val)
+92. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:827:                self._none_format[field] = val
+93. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:830:                self._validate_none_format(fval)
+94. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:831:                self._none_format[field] = fval
+95. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:833:            self._none_format.clear()
+96. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:845:    def field_names(self, val: Sequence[Any]) -> None:
+97. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:848:        old_names = None
+98. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:898:    def align(self, val: AlignType | dict[str, AlignType] | None) -> None:
+99. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:937:    def valign(self, val: VAlignType | dict[str, VAlignType] | None) -> None:
+100. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:973:    def max_width(self, val: int | dict[str, int] | None) -> None:
+101. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1006:    def min_width(self, val: int | dict[str, int] | None) -> None:
+102. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1017:    def min_table_width(self) -> int | None:
+103. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1021:    def min_table_width(self, val: int) -> None:
+104. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1026:    def max_table_width(self) -> int | None:
+105. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1030:    def max_table_width(self, val: int) -> None:
+106. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1035:    def fields(self) -> Sequence[str | None] | None:
+107. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1040:    def fields(self, val: Sequence[str | None]) -> None:
+108. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1045:    def title(self) -> str | None:
+109. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1054:    def title(self, val: str) -> None:
+110. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1067:    def start(self, val: int) -> None:
+111. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1072:    def end(self) -> int | None:
+
+[Output truncated. Use view_range=[112, ...] to continue reading. In your next response, you may batch this with other view calls. File has at least 208 lines.]
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo**
+
+"src/**/*.py" in /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo
+
+```
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/_version.py
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/colortable.py
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/__main__.py
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/__init__.py
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py (lines 780-860)
+
+<details>
+<summary>81 lines</summary>
+
+```
+780.             raise ValueError(msg)
+781. 
+782.     def _validate_attributes(self, name, val):
+783.         try:
+784.             assert isinstance(val, dict)
+785.         except AssertionError:
+786.             msg = "Attributes must be a dictionary of name/value pairs"
+787.             raise TypeError(msg)
+788. 
+789.     ##############################
+790.     # ATTRIBUTE MANAGEMENT       #
+791.     ##############################
+792.     @property
+793.     def rows(self) -> list[RowType]:
+794.         return self._rows[:]
+795. 
+796.     @property
+797.     def dividers(self) -> list[bool]:
+798.         return self._dividers[:]
+799. 
+800.     @property
+801.     def xhtml(self) -> bool:
+802.         """Print <br/> tags if True, <br> tags if False"""
+803.         return self._xhtml
+804. 
+805.     @xhtml.setter
+806.     def xhtml(self, val: bool) -> None:
+807.         self._validate_option("xhtml", val)
+808.         self._xhtml = val
+809. 
+810.     @property
+811.     def none_format(self) -> dict[str, str | None]:
+812.         return self._none_format
+813. 
+814.     @none_format.setter
+815.     def none_format(self, val: str | dict[str, str | None] | None):
+816.         """Representation of None values:
+817. 
+818.         Arguments:
+819. 
+820.         val - The alternative representation to be used for None values
+821.         """
+822.         if isinstance(val, str):
+823.             for field in self._field_names:
+824.                 self._none_format[field] = None
+825.             self._validate_none_format(val)
+826.             for field in self._field_names:
+827.                 self._none_format[field] = val
+828.         elif isinstance(val, dict) and val:
+829.             for field, fval in val.items():
+830.                 self._validate_none_format(fval)
+831.                 self._none_format[field] = fval
+832.         else:
+833.             self._none_format.clear()
+834. 
+835.     @property
+836.     def field_names(self) -> list[str]:
+837.         """List or tuple of field names
+838. 
+839.         When setting field_names, if there are already field names the new list
+840.         of field names must be the same length. Columns are renamed and row data
+841.         remains unchanged."""
+842.         return self._field_names
+843. 
+844.     @field_names.setter
+845.     def field_names(self, val: Sequence[Any]) -> None:
+846.         val = cast("list[str]", [str(x) for x in val])
+847.         self._validate_option("field_names", val)
+848.         old_names = None
+849.         if self._field_names:
+850.             old_names = self._field_names[:]
+851.         self._field_names = val
+852. 
+853.         self._column_specific_args()
+854. 
+855.         if self._align and old_names:
+856.             for old_name, new_name in zip(old_names, val):
+857.                 self._align[new_name] = self._align[old_name]
+858.             for old_name in old_names:
+859.                 if old_name not in self._align:
+860.                     self._align.pop(old_name)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_format|none_format|str\\(value\\)|value is None|== None|\"None\"",
+  "path": "/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (25.2 KB). Saved to: /tmp/copilot-tool-output-1776670253781-h8aehs.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:148:    int_format: str | dict[str, str] | None
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:149:    float_format: str | dict[str, str] | None
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:150
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### 💬 Copilot
+
+I’ve confirmed the regression: actual `None` is replaced, but the literal string `"None"` now bypasses the replacement path. I’m reading the formatting pipeline to patch that at the right layer instead of papering over the test.
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "def [_a-zA-Z0-9]+\\(",
+  "path": "/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 400
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (36.7 KB). Saved to: /tmp/copilot-tool-output-1776670259142-41lqnd.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:104:    def __init__(self, *args, **kwargs):
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:114:    def __setitem__(self, key: str, value: Any):
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:187
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 28s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "none_format",
+  "path": "/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py",
+  "output_mode": "content",
+  "-n": true,
+  "A": 20,
+  "B": 20,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>24 lines</summary>
+
+```
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:179:    none_format: str | dict[str, str | None] | None
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:363:            "none_format",
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:370:        self._none_format: dict[str, str | None] = ObservableDict()
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:371:        self._none_format.callback = self._remove_custom_format_callback
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:504:            "none_format",
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:572:        elif option == "none_format":
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:573:            self._validate_none_format(val)
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:668:    def _validate_none_format(self, val):
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:811:    def none_format(self) -> dict[str, str | None]:
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:812:        return self._none_format
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:814:    @none_format.setter
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:815:    def none_format(self, val: str | dict[str, str | None] | None):
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:824:                self._none_format[field] = None
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:825:            self._validate_none_format(val)
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:827:                self._none_format[field] = val
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:830:                self._validate_none_format(fval)
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:831:                self._none_format[field] = fval
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:833:            self._none_format.clear()
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1290:        This callback is triggered when a field is removed from _none_format,
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1307:        _int_format, and _none_format if they exist.
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1318:        if field_name in self._none_format:
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1319:            del self._none_format[field_name]
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:2036:        # Handle None values through none_format before other formatting
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:2038:            none_val = self._none_format.get(field)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py.**
+
+/tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py (lines 2010-2075)
+
+<details>
+<summary>66 lines</summary>
+
+```
+2010.         kwargs - passed through to function that performs formatting
+2011.         """
+2012.         if out_format == "text":
+2013.             return self.get_string(**kwargs)
+2014.         if out_format == "html":
+2015.             return self.get_html_string(**kwargs)
+2016.         if out_format == "json":
+2017.             return self.get_json_string(**kwargs)
+2018.         if out_format == "csv":
+2019.             return self.get_csv_string(**kwargs)
+2020.         if out_format == "latex":
+2021.             return self.get_latex_string(**kwargs)
+2022.         if out_format == "mediawiki":
+2023.             return self.get_mediawiki_string(**kwargs)
+2024. 
+2025.         msg = (
+2026.             f"Invalid format {out_format}. "
+2027.             "Must be one of: text, html, json, csv, latex or mediawiki"
+2028.         )
+2029.         raise ValueError(msg)
+2030. 
+2031.     ##############################
+2032.     # MISC PRIVATE METHODS       #
+2033.     ##############################
+2034. 
+2035.     def _format_value(self, field: str, value: Any) -> str:
+2036.         # Handle None values through none_format before other formatting
+2037.         if value is None:
+2038.             none_val = self._none_format.get(field)
+2039.             if none_val is not None:
+2040.                 return none_val
+2041. 
+2042.         if isinstance(value, int) and field in self._int_format:
+2043.             return format(value, self._int_format[field] + "d")
+2044.         elif isinstance(value, float) and field in self._float_format:
+2045.             return format(value, self._float_format[field] + "f")
+2046. 
+2047.         formatter = self._custom_format.get(field, (lambda f, v: str(v)))
+2048.         return formatter(field, value)
+2049. 
+2050.     def _compute_table_width(self, options) -> int:
+2051.         if options["vrules"] == VRuleStyle.FRAME:
+2052.             table_width = 2
+2053.         elif options["vrules"] == VRuleStyle.ALL:
+2054.             table_width = 1
+2055.         else:
+2056.             table_width = 0
+2057.         per_col_padding = sum(self._get_padding_widths(options))
+2058.         for index, fieldname in enumerate(self.field_names):
+2059.             if not options["fields"] or (
+2060.                 options["fields"] and fieldname in options["fields"]
+2061.             ):
+2062.                 table_width += self._widths[index] + per_col_padding + 1
+2063.         return table_width
+2064. 
+2065.     def _compute_widths(self, rows: list[list[str]], options: OptionsType) -> None:
+2066.         if options["header"] and options["use_header_width"]:
+2067.             widths = [_get_size(field)[0] for field in self._field_names]
+2068.         else:
+2069.             widths = len(self.field_names) * [0]
+2070. 
+2071.         for row in rows:
+2072.             for index, value in enumerate(row):
+2073.                 fieldname = self.field_names[index]
+2074.                 if fieldname in self.max_width:
+2075.                     widths[index] = max(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/copilot-tool-output-1776670259142-41lqnd.txt.**
+
+/tmp/copilot-tool-output-1776670259142-41lqnd.txt (lines 1-160)
+
+<details>
+<summary>110 lines</summary>
+
+```
+1. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:104:    def __init__(self, *args, **kwargs):
+2. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:114:    def __setitem__(self, key: str, value: Any):
+3. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:187:def _get_size(text: str) -> tuple[int, int]:
+4. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:249:    def __init__(self, field_names: Sequence[str] | None = None, **kwargs) -> None:
+5. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:494:    def _column_specific_args(self) -> None:
+6. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:510:    def _justify(self, text: str, width: int, align: AlignType) -> str:
+7. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:520:    def __getattr__(self, name):
+8. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:528:    def __getitem__(self, index: int | slice) -> PrettyTable:
+9. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:543:    def __str__(self) -> str:
+10. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:546:    def __repr__(self) -> str:
+11. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:549:    def _repr_html_(self) -> str:
+12. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:569:    def _validate_option(self, option, val) -> None:
+13. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:641:    def _validate_field_names(self, val):
+14. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:668:    def _validate_none_format(self, val):
+15. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:676:    def _validate_header_style(self, val):
+16. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:683:    def _validate_align(self, val):
+17. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:690:    def _validate_valign(self, val):
+18. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:697:    def _validate_nonnegative_int(self, name, val):
+19. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:704:    def _validate_true_or_false(self, name, val):
+20. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:711:    def _validate_int_format(self, name, val):
+21. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:721:    def _validate_float_format(self, name, val):
+22. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:739:    def _validate_function(self, name, val):
+23. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:746:    def _validate_hrules(self, name, val):
+24. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:753:    def _validate_vrules(self, name, val):
+25. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:760:    def _validate_field_name(self, name, val):
+26. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:767:    def _validate_all_field_names(self, name, val):
+27. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:775:    def _validate_single_char(self, name, val):
+28. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:782:    def _validate_attributes(self, name, val):
+29. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:793:    def rows(self) -> list[RowType]:
+30. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:797:    def dividers(self) -> list[bool]:
+31. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:801:    def xhtml(self) -> bool:
+32. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:806:    def xhtml(self, val: bool) -> None:
+33. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:811:    def none_format(self) -> dict[str, str | None]:
+34. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:815:    def none_format(self, val: str | dict[str, str | None] | None):
+35. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:836:    def field_names(self) -> list[str]:
+36. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:845:    def field_names(self, val: Sequence[Any]) -> None:
+37. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:875:    def _align_callback(self, field_name, old_value, new_value):
+38. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:890:    def align(self) -> dict[str, AlignType]:
+39. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:898:    def align(self, val: AlignType | dict[str, AlignType] | None) -> None:
+40. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:914:    def _valign_callback(self, field_name, old_value, new_value):
+41. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:929:    def valign(self) -> dict[str, VAlignType]:
+42. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:937:    def valign(self, val: VAlignType | dict[str, VAlignType] | None) -> None:
+43. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:950:    def _max_width_callback(self, field_name, old_value, new_value):
+44. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:965:    def max_width(self) -> dict[str, int]:
+45. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:973:    def max_width(self, val: int | dict[str, int] | None) -> None:
+46. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:983:    def _min_width_callback(self, field_name, old_value, new_value):
+47. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:998:    def min_width(self) -> dict[str, int]:
+48. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1006:    def min_width(self, val: int | dict[str, int] | None) -> None:
+49. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1017:    def min_table_width(self) -> int | None:
+50. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1021:    def min_table_width(self, val: int) -> None:
+51. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1026:    def max_table_width(self) -> int | None:
+52. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1030:    def max_table_width(self, val: int) -> None:
+53. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1035:    def fields(self) -> Sequence[str | None] | None:
+54. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1040:    def fields(self, val: Sequence[str | None]) -> None:
+55. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1045:    def title(self) -> str | None:
+56. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1054:    def title(self, val: str) -> None:
+57. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1058:    def start(self) -> int:
+58. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1067:    def start(self, val: int) -> None:
+59. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1072:    def end(self) -> int | None:
+60. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1081:    def end(self, val: int) -> None:
+61. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1086:    def sortby(self) -> str | None:
+62. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1095:    def sortby(self, val: str | None) -> None:
+63. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1100:    def reversesort(self) -> bool:
+64. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1110:    def reversesort(self, val: bool) -> None:
+65. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1115:    def sort_key(self) -> Callable[[RowType], SupportsRichComparison]:
+66. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1125:    def sort_key(self, val: Callable[[RowType], SupportsRichComparison]) -> None:
+67. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1130:    def row_filter(self) -> Callable[[RowType], bool]:
+68. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1139:    def row_filter(self, val: Callable[[RowType], bool]) -> None:
+69. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1144:    def header(self) -> bool:
+70. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1153:    def header(self, val: bool) -> None:
+71. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1158:    def use_header_width(self) -> bool:
+72. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1169:    def use_header_width(self, val: bool) -> None:
+73. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1174:    def header_style(self) -> HeaderStyleType:
+74. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1184:    def header_style(self, val: HeaderStyleType) -> None:
+75. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1189:    def border(self) -> bool:
+76. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1198:    def border(self, val: bool) -> None:
+77. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1203:    def preserve_internal_border(self) -> bool:
+78. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1213:    def preserve_internal_border(self, val: bool) -> None:
+79. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1218:    def hrules(self) -> HRuleStyle:
+80. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1227:    def hrules(self, val: HRuleStyle) -> None:
+81. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1232:    def vrules(self) -> VRuleStyle:
+82. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1241:    def vrules(self, val: VRuleStyle) -> None:
+83. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1246:    def int_format(self) -> dict[str, str]:
+84. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1254:    def int_format(self, val: str | dict[str, str] | None) -> None:
+85. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1267:    def float_format(self) -> dict[str, str]:
+86. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1275:    def float_format(self, val: str | dict[str, str] | None) -> None:
+87. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1287:    def _remove_custom_format_callback(self, field_name, old_value, new_value):
+88. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1302:    def _custom_format_callback(self, field_name, old_value, new_value):
+89. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1322:    def custom_format(self) -> dict[str, Callable[[str, Any], str]]:
+90. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1330:    def custom_format(
+91. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1360:    def padding_width(self) -> int:
+92. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1369:    def padding_width(self, val: int) -> None:
+93. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1374:    def left_padding_width(self) -> int | None:
+94. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1383:    def left_padding_width(self, val: int) -> None:
+95. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1388:    def right_padding_width(self) -> int | None:
+96. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1397:    def right_padding_width(self, val: int) -> None:
+97. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1402:    def vertical_char(self) -> str:
+98. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1411:    def vertical_char(self, val: str) -> None:
+99. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1417:    def horizontal_char(self) -> str:
+100. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1426:    def horizontal_char(self, val: str) -> None:
+101. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1432:    def horizontal_align_char(self) -> str:
+102. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1441:    def horizontal_align_char(self, val: str) -> None:
+103. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1447:    def header_horizontal_char(self) -> str | None:
+104. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1457:    def header_horizontal_char(self, val: str | None) -> None:
+105. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1464:    def junction_char(self) -> str:
+106. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1473:    def junction_char(self, val: str) -> None:
+107. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1479:    def top_junction_char(self) -> str:
+108. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1488:    def top_junction_char(self, val: str) -> None:
+109. /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py:1494:    def bottom_junction_char(self) -> str:
+
+[Output truncated. Use view_range=[110, ...] to continue reading. In your next response, you may batch this with other view calls. File has at least 201 lines.]
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### 💬 Copilot
+
+I found the regression point: `_format_value()` now special-cases only the singleton `None`, so the literal string `"None"` never reaches `none_format`. I’m making the smallest fix there and then rerunning the targeted and full test suite in the container.
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py\n@@\n-        # Handle None values through none_format before other formatting\n-        if value is None:\n-            none_val = self._none_format.get(field)\n-            if none_val is not None:\n-                return none_val\n+        # Preserve historic none_format handling for both actual None values\n+        # and the literal \"None\" string produced by some data sources.\n+        if value is None or value == \"None\":\n+            none_val = self._none_format.get(field)\n+            if none_val is not None:\n+                return none_val\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo/src/prettytable/prettytable.py
+```
+
+
+---
+
+<sub>⏱️ 54s</sub>
+
+### ✅ `bash`
+
+**Run targeted and full tests in container**
+
+$ docker exec bugbash-d3f38fbf bash -lc 'cd /repo && python3 -m pytest tests/test_prettytable.py::TestNoneOption::test_replace_none_all -xvs && python3 -m pytest'
+
+<details>
+<summary>32 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_prettytable.py::TestNoneOption::test_replace_none_all PASSED
+
+============================== 1 passed in 0.02s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+testpaths: tests
+plugins: lazy-fixtures-1.4.0, cov-7.1.0
+collected 334 items
+
+tests/test_colortable.py .............                                   [  3%]
+tests/test_html.py .....................                                 [ 10%]
+tests/test_json.py ...                                                   [ 11%]
+tests/test_latex.py ....                                                 [ 12%]
+tests/test_mediawiki.py ..........                                       [ 15%]
+tests/test_prettytable.py .............................................. [ 29%]
+........................................................................ [ 50%]
+........................................................................ [ 72%]
+....................                                                     [ 78%]
+tests/test_rst.py ......                                                 [ 79%]
+tests/test_sections.py .....                                             [ 81%]
+tests/test_sorting.py ........                                           [ 83%]
+tests/test_style.py .................................................... [ 99%]
+..                                                                       [100%]
+
+============================= 334 passed in 0.61s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 58s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-prettytable-centralized_none_format-data_handling-2433bf59_gpt-5.4_5nc4nonr/repo && git --no-pager diff
+
+<details>
+<summary>16 lines</summary>
+
+```diff
+diff --git a/src/prettytable/prettytable.py b/src/prettytable/prettytable.py
+index a2b3e79..6e39f6d 100644
+--- a/src/prettytable/prettytable.py
++++ b/src/prettytable/prettytable.py
+@@ -2033,8 +2033,9 @@ class PrettyTable:
+     ##############################
+ 
+     def _format_value(self, field: str, value: Any) -> str:
+-        # Handle None values through none_format before other formatting
+-        if value is None:
++        # Preserve historic none_format handling for both actual None values
++        # and the literal "None" string produced by some data sources.
++        if value is None or value == "None":
+             none_val = self._none_format.get(field)
+             if none_val is not None:
+                 return none_val
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### 💬 Copilot
+
+Fixed `none_format` so it again replaces both actual `None` values and the literal string `"None"`.
+
+The patch is a single change in `src/prettytable/prettytable.py`: `_format_value()` now routes `"None"` through the same `none_format` logic as real nulls, restoring the pre-upgrade behavior without affecting other formatting paths.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
