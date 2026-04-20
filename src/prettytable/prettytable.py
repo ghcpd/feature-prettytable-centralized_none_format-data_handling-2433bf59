@@ -2033,8 +2033,8 @@ class PrettyTable:
     ##############################
 
     def _format_value(self, field: str, value: Any) -> str:
-        # Handle None values through none_format before other formatting
-        if value is None:
+        # Keep backwards compatibility for stringified nulls as well as real None.
+        if value is None or value == "None":
             none_val = self._none_format.get(field)
             if none_val is not None:
                 return none_val
